@@ -1,9 +1,11 @@
 {
   "manifest_version": 3,
   "name": "PerTabMood",
-  "version": "1.0.0",
+  "version": "2.0.0",
+  "minimum_chrome_version": "102",
   "description": "PerTabMood - Every tab, its own mood.",
   "permissions": [
+    "scripting",
     "tabs",
     "storage",
     "debugger"
@@ -17,7 +19,7 @@
     "128": "assets/icon.png"
   },
   "action": {
-    "default_title": "Toggle theme for this tab",
+    "default_title": "Choose theme for this tab",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "assets/icon.png",
@@ -26,8 +28,7 @@
     }
   },
   "background": {
-    "service_worker": "background.js",
-    "type": "module"
+    "service_worker": "background.js"
   },
   "content_scripts": [
     {

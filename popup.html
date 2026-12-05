@@ -8,12 +8,66 @@
   </head>
   <body>
     <main>
-      <h1>PerTabMood</h1>
-      <p id="status">Loading...</p>
-      <button id="toggle" type="button" disabled>Toggle mode</button>
-      <p id="diagnostics" class="diagnostics"></p>
-      <p class="hint">Only this tab will be changed.</p>
+      <header class="header">
+        <img src="assets/icon.png" alt="" class="logo">
+        <h1>PerTabMood</h1>
+        <button id="menu-button" class="menu-button" type="button" aria-label="How it works" aria-expanded="false">⋯</button>
+      </header>
+
+      <section class="tab-context">
+        <p class="eyebrow">This tab</p>
+        <p id="hostname" class="hostname">Loading tab...</p>
+        <p class="context-description">Only this tab is affected</p>
+      </section>
+
+      <section aria-labelledby="preference-label">
+        <div class="section-heading">
+          <p id="preference-label" class="eyebrow">Theme mode</p>
+          <span id="loading" class="loading" aria-hidden="true" hidden></span>
+        </div>
+        <div id="theme-selector" class="theme-selector" role="radiogroup" aria-label="Theme preference" aria-busy="false">
+          <button type="button" class="theme-option" data-theme="system" role="radio" aria-checked="false" tabindex="-1">
+            <span class="option-icon" aria-hidden="true">
+              <svg viewBox="0 0 16 16" focusable="false"><path d="M8 1a7 7 0 1 0 0 14V1Z" fill="currentColor"/><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/></svg>
+            </span>
+            <span>System</span>
+          </button>
+          <button type="button" class="theme-option" data-theme="light" role="radio" aria-checked="false" tabindex="-1">
+            <span class="option-icon" aria-hidden="true">
+              <svg viewBox="0 0 16 16" focusable="false"><circle cx="8" cy="8" r="3" fill="currentColor"/><path d="M8 1v2m0 10v2M1 8h2m10 0h2M3.05 3.05l1.42 1.42m7.06 7.06 1.42 1.42m0-9.9-1.42 1.42m-7.06 7.06-1.42 1.42" stroke="currentColor" stroke-linecap="round"/></svg>
+            </span>
+            <span>Light</span>
+          </button>
+          <button type="button" class="theme-option" data-theme="dark" role="radio" aria-checked="false" tabindex="-1">
+            <span class="option-icon" aria-hidden="true">
+              <svg viewBox="0 0 16 16" focusable="false"><path d="M13.8 10.8A6 6 0 0 1 5.2 2.2 6.5 6.5 0 1 0 13.8 10.8Z" fill="currentColor"/></svg>
+            </span>
+            <span>Dark</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="unsupported-state" class="unsupported-state" hidden aria-live="polite">
+        <span class="unsupported-icon" aria-hidden="true">!</span>
+        <div>
+          <strong>PerTabMood can't change this page</strong>
+          <p id="unsupported-reason">Browser pages and extension pages cannot be controlled.</p>
+        </div>
+      </section>
+
+      <section id="feedback" class="feedback" aria-live="polite">
+        <span id="status-indicator" class="status-indicator" aria-hidden="true"></span>
+        <div class="feedback-copy">
+          <p id="status">Loading preference...</p>
+          <p id="status-chip" class="status-chip"></p>
+          <p id="diagnostics" class="diagnostics"></p>
+        </div>
+      </section>
     </main>
+    <aside id="menu" class="menu" hidden>
+      <strong>How it works</strong>
+      <p>PerTabMood changes this tab's color-scheme signal. Sites control their own colors; choose System to clear the override.</p>
+    </aside>
     <script src="popup.js"></script>
   </body>
 </html>

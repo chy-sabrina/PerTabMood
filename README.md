@@ -6,7 +6,7 @@
 
 Ever wanted to read one website in light mode while keeping the rest of your browser in dark mode?
 
-**PerTabMood lets each browser tab have its own light/dark theme preference.** Switch one tab to light mode without affecting the others. Even two tabs displaying the same website can use different themes.
+**PerTabMood lets each browser tab have its own System, Light, or Dark theme preference.** Change one tab without affecting the others. Even two tabs displaying the same website can use different themes.
 
 Unlike color-inversion extensions, PerTabMood uses the Chromium Debugger API to emulate `prefers-color-scheme`, allowing websites to render their own native themes.
 
@@ -14,16 +14,16 @@ Unlike color-inversion extensions, PerTabMood uses the Chromium Debugger API to 
 
 ## Features
 
-- **Independent per-tab themes** — Switch one tab between light and dark mode without affecting other tabs.
+- **Independent per-tab themes** — Set one tab to System, Light, or Dark without affecting other tabs.
 - **Native theme rendering** — Emulates the tab's `prefers-color-scheme` preference so websites can render their own light or dark themes.
 - **No color inversion** — Does not rely on color filters or forced recoloring.
-- **Remembers your choice** — Stores each tab's theme preference locally while the tab remains open.
+- **Remembers your choice** — Stores each tab's theme preference for this browser session.
 
 ## Quick start
 
 1. Open a supported website.
 2. Click the PerTabMood extension icon.
-3. Toggle the tab's theme between light and dark.
+3. Choose System, Light, or Dark for the tab.
 4. Switch to another tab and choose its theme independently.
 
 For the best results, set the website's theme to **System**, **Automatic**, or **Follow system settings**.
@@ -46,20 +46,21 @@ PerTabMood is currently installed manually as an unpacked browser extension.
 
 PerTabMood uses the Chromium Debugger API to emulate `prefers-color-scheme` for the selected tab.
 
-1. **Popup** — Displays the current tab's theme preference and lets you toggle it.
+1. **Popup** — Displays the current tab's theme preference and lets you choose System, Light, or Dark.
 2. **Background service worker** — Handles theme changes and coordinates communication with the browser.
 3. **Debugger API** — Applies the selected `prefers-color-scheme` value to the target tab.
-4. **Local storage** — Saves each tab's selected theme and restores the override when the page loads again while the tab remains open.
+4. **Content script** — Reads the current tab's media preference, with a scripting fallback for tabs opened before installation.
+5. **Session storage** — Saves Light and Dark overrides per tab for this browser session. System removes the saved override.
 
 For example:
 
 | Browser tab | Theme preference |
 |---|---|
-| GitHub | Dark |
-| ChatGPT — Tab A | Dark |
+| GitHub | System |
+| ChatGPT — Tab A | System |
 | ChatGPT — Tab B | Light |
 
-PerTabMood changes the theme preference received by the website rather than simply recoloring the page. The website must support `prefers-color-scheme` for the override to affect its appearance.
+PerTabMood changes the theme preference received by the website rather than simply recoloring the page. Light and Dark apply an override; System removes the override so the website can follow the browser's normal preference. The website must support `prefers-color-scheme` for the preference to affect its appearance.
 
 ## Important: Website theme settings
 
@@ -74,13 +75,14 @@ If a website has its own theme setting, that setting may take priority over the 
 PerTabMood requests the following browser permissions:
 
 - **Debugger API (`debugger`)** — Emulates the selected tab's `prefers-color-scheme` preference.
+- **Scripting API (`scripting`)** — Reads the tab's current media preference when needed.
 - **Tabs API (`tabs`)** — Identifies the active tab and manages its theme state.
-- **Storage API (`storage`)** — Saves theme preferences locally.
-- **Host permissions (`<all_urls>`)** — Allows the extension's content script to run on websites across different domains.
+- **Storage API (`storage`)** — Saves theme preferences for this browser session.
+- **Host permissions (`<all_urls>`)** — Allows the content script to run on websites across different domains.
 
-When PerTabMood attempts to connect to a tab, the browser may display a warning such as **"PerTabMood started debugging this browser."** This is expected because the extension uses the Debugger API to apply the theme override.
+While a Light or Dark override is active, Chrome displays a debugger infobar such as **"PerTabMood started debugging this browser."** This is expected: the extension uses the Debugger API to apply the theme override. Choosing System removes the override and closes the debugger connection.
 
-Allow the connection if you want to use the feature. If you deny access, the override cannot be applied.
+If the browser blocks debugger access or another debugger is already controlling the tab, PerTabMood cannot apply the override.
 
 PerTabMood changes the selected tab's emulated theme preference, not your operating system's global light/dark setting.
 
@@ -88,7 +90,7 @@ PerTabMood changes the selected tab's emulated theme preference, not your operat
 
 PerTabMood runs locally in your browser. **The extension's code does not upload your data to the cloud or send data to an external server.**
 
-- Theme preferences are saved locally using the browser's `storage.local` API.
+- Theme preferences are saved for this browser session using the browser's `storage.session` API.
 - Theme changes are applied to the selected tab through the Chromium Debugger API.
 - No account or cloud service is required.
 
@@ -98,7 +100,7 @@ PerTabMood requests access to website tabs so it can apply the theme preference.
 
 PerTabMood is designed for Chromium-based browsers that provide the required Debugger API, including:
 
-- Google Chrome
+- Google Chrome 102 or newer
 - Brave
 - Other compatible Chromium-based browsers
 
@@ -107,10 +109,10 @@ Safari is not supported because it does not provide the required API for this pe
 ## Troubleshooting
 
 - **The theme does not change:** Check the extension's status message, make sure the website follows system settings, and try refreshing the page.
-- **Debugger connection fails:** Close DevTools for the affected tab and try again. Browsers generally allow only one debugger connection per tab.
-- **Browser blocks debugger access:** Allow the connection when prompted. Browser settings or policies may also prevent debugger access.
-- **Unsupported page:** Browser-internal pages (such as `chrome://...`), extension pages, and the Chrome Web Store cannot be controlled.
-- **The override is gone:** Closing a tab removes its saved theme preference.
+- **Debugger connection fails:** Close DevTools or another debugger for the affected tab and try again. Browsers generally allow only one debugger connection per tab.
+- **Browser blocks debugger access:** Check browser settings or policies. PerTabMood needs debugger access to apply a theme override.
+- **Unsupported page:** Browser-internal pages (such as `chrome://...`, `edge://...`, or `devtools://...`), extension pages, the Chrome Web Store, and restricted `about:blank` or `about:srcdoc` pages cannot be controlled.
+- **The override is gone:** Closing a tab removes its saved theme preference. Restarting the browser also clears session preferences.
 
 ## Tech stack
 
